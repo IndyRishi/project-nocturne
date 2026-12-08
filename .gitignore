@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+sqmenv/
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.sqlite*
+*.db
+*.db-*
+data.json
+skylog.csv
+*.log
+.DS_Store

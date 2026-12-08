@@ -1,0 +1,7 @@
+Flask
+requests
+smbus
+RPi.GPIO
+RPLCD
+adafruit-blinka
+adafruit-circuitpython-dht

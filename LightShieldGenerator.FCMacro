@@ -1,0 +1,142 @@
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+import math
+from PySide import QtGui
+
+angle, ok = QtGui.QInputDialog.getDouble(
+    None,
+    "Lamp Shield",
+    "Shield angle from vertical (degrees):",
+    45,
+    1,
+    89,
+    1
+)
+
+if not ok:
+    raise Exception("Cancelled")
+
+top_diameter, ok = QtGui.QInputDialog.getDouble(
+    None,
+    "Lamp Shield",
+    "Top diameter (mm):",
+    75,
+    1,
+    1000,
+    1
+)
+
+if not ok:
+    raise Exception("Cancelled")
+
+height, ok = QtGui.QInputDialog.getDouble(
+    None,
+    "Lamp Shield",
+    "Height (mm):",
+    80,
+    1,
+    1000,
+    1
+)
+
+if not ok:
+    raise Exception("Cancelled")
+
+thickness, ok = QtGui.QInputDialog.getDouble(
+    None,
+    "Lamp Shield",
+    "Wall thickness (mm):",
+    2,
+    0.5,
+    20,
+    1
+)
+
+if not ok:
+    raise Exception("Cancelled")
+
+gap_width, ok = QtGui.QInputDialog.getDouble(
+    None,
+    "Lamp Shield",
+    "Gap width (mm):",
+    3,
+    0.5,
+    50,
+    1
+)
+
+if not ok:
+    raise Exception("Cancelled")
+
+bridge_height, ok = QtGui.QInputDialog.getDouble(
+    None,
+    "Lamp Shield",
+    "Bridge height (mm):",
+    5,
+    0.5,
+    50,
+    1
+)
+
+if not ok:
+    raise Exception("Cancelled")
+
+doc = App.newDocument("LampShield")
+
+top_r = top_diameter / 2
+
+bottom_r = top_r + math.tan(
+    math.radians(angle)
+) * height
+
+if top_r - thickness <= 0:
+    raise Exception("Wall thickness too large")
+
+outer = Part.makeCone(
+    bottom_r,
+    top_r,
+    height
+)
+
+inner = Part.makeCone(
+    bottom_r - thickness,
+    top_r - thickness,
+    height
+)
+
+shell = outer.cut(inner)
+
+cut_box = Part.makeBox(
+    gap_width,
+    bottom_r * 4,
+    height - bridge_height
+)
+
+cut_box.translate(
+    App.Vector(
+        -gap_width / 2,
+        -bottom_r * 2,
+        0
+    )
+)
+
+shell = shell.cut(cut_box)
+
+obj = doc.addObject(
+    "Part::Feature",
+    "LampShield"
+)
+
+obj.Shape = shell
+
+doc.recompute()
+
+Gui.activeDocument().activeView().viewAxometric()
+Gui.SendMsgToActiveView("ViewFit")
+
+QtGui.QMessageBox.information(
+    None,
+    "Done",
+    "Lamp shield created successfully!"
+)
